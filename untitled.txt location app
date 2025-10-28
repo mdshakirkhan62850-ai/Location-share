@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Share Location (Consent)</title>
+</head>
+<body style="font-family:sans-serif; padding:20px;">
+  <h3>Please share your location (if you agree)</h3>
+  <p>Tap below and allow location when your browser asks. Your data will be used only to confirm identity.</p>
+  <button id="shareBtn">Share my location</button>
+  <p id="status"></p>
+
+<script>
+const s = document.getElementById('status');
+document.getElementById('shareBtn').addEventListener('click', ()=>{
+  if(!navigator.geolocation) return s.textContent="Geolocation not supported";
+  s.textContent="Requesting location...";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const data={
+      latitude:pos.coords.latitude,
+      longitude:pos.coords.longitude,
+      accuracy:pos.coords.accuracy,
+      timestamp:pos.timestamp
+    };
+    s.textContent="Sending location...";
+    try{
+      const res=await fetch('/api/upload-location',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)
+      });
+      if(res.ok) s.textContent="Location shared successfully!";
+      else s.textContent="Server error: "+res.status;
+    }catch(e){s.textContent="Network error: "+e.message;}
+  },err=>{
+    s.textContent="Error: "+err.message;
+  });
+});
+</script>
+</body>
+</html>
